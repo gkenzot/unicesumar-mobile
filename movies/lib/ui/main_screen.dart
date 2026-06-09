@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
 import 'package:movies/router/app_routes.dart';
 import 'package:movies/ui/theme/theme.dart';
@@ -14,16 +13,11 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-
   @override
   Widget build(BuildContext context) {
     return AutoTabsScaffold(
-      backgroundColor: screenBackground,
-      routes: const [
-        HomeRoute(),
-        GenreRoute(),
-        FavoriteRoute(),
-      ],
+      backgroundColor: themedScreenBackground(context),
+      routes: const [HomeRoute(), GenreRoute(), FavoriteRoute()],
       bottomNavigationBuilder: (_, tabsRouter) => buildBottomBar(tabsRouter),
     );
   }
@@ -32,7 +26,7 @@ class _MainScreenState extends State<MainScreen> {
     return NavigationBar(
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Symbols.genres), label: 'Genre'),
+        NavigationDestination(icon: Icon(Icons.category), label: 'Genre'),
         NavigationDestination(icon: Icon(Icons.favorite), label: 'Favorites'),
       ],
       selectedIndex: tabsRouter.activeIndex,

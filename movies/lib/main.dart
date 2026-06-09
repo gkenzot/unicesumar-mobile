@@ -11,9 +11,7 @@ import 'package:movies/providers.dart';
 /// Use the runApp method to start your app
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  putLumberdashToWork(withClients: [
-    ColorizeLumberdash(),
-  ]);
+  putLumberdashToWork(withClients: [ColorizeLumberdash()]);
   await dotenv.load(fileName: '.env');
   runApp(const ProviderScope(child: MainApp()));
 }
@@ -26,16 +24,17 @@ class MainApp extends ConsumerStatefulWidget {
 }
 
 class _MainAppState extends ConsumerState<MainApp> {
-
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       routerConfig: router.config(),
       title: 'Movies',
       debugShowCheckedModeBanner: false,
-      theme: createTheme(),
+      theme: createLightTheme(),
+      darkTheme: createDarkTheme(),
+      themeMode: themeMode,
     );
-
   }
 }

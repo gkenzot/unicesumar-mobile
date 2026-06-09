@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 // Colors
-const screenBackground = Color(0xFF111111);
-const searchBarBackground = Color(0xFF1E1E1E);
+const darkScreenBackground = Color(0xFF111111);
+const darkSearchBarBackground = Color(0xFF1E1E1E);
+const lightScreenBackground = Color(0xFFF7F7F5);
+const lightSearchBarBackground = Color(0xFFE8ECEF);
+const screenBackground = darkScreenBackground;
+const searchBarBackground = darkSearchBarBackground;
 const primaryButton = Color(0xFFD9D9D9);
 const posterBorder = Color(0xFFB5A9A9);
 const buttonGrey = Color(0xFF504F4F);
@@ -66,47 +70,148 @@ var verySmallText = roboto.copyWith(
   color: Colors.white,
 );
 
-ThemeData createTheme() {
+TextTheme _buildTextTheme(Color color) {
+  final base = GoogleFonts.roboto(color: color);
+  return Typography.material2021().englishLike.copyWith(
+    headlineLarge: base.copyWith(fontSize: 20, fontWeight: FontWeight.w600),
+    headlineMedium: base.copyWith(fontSize: 18, fontWeight: FontWeight.w600),
+    headlineSmall: base.copyWith(fontSize: 14, fontWeight: FontWeight.w400),
+    titleLarge: base.copyWith(fontSize: 24, fontWeight: FontWeight.w600),
+    titleMedium: base.copyWith(fontSize: 18, fontWeight: FontWeight.w600),
+    titleSmall: base.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+    bodyLarge: base.copyWith(fontSize: 16, fontWeight: FontWeight.w400),
+    bodyMedium: base.copyWith(fontSize: 14, fontWeight: FontWeight.w400),
+    bodySmall: base.copyWith(fontSize: 12, fontWeight: FontWeight.w400),
+    labelLarge: base.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+    labelMedium: base.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+    labelSmall: base.copyWith(fontSize: 12, fontWeight: FontWeight.w400),
+  );
+}
+
+ThemeData createTheme() => createDarkTheme();
+
+ThemeData createDarkTheme() {
+  return _createTheme(
+    brightness: Brightness.dark,
+    background: darkScreenBackground,
+    searchBackground: darkSearchBarBackground,
+    textColor: Colors.white,
+    selectedColor: Colors.white,
+    unselectedColor: posterBorder,
+    indicatorColor: posterBorder,
+  );
+}
+
+ThemeData createLightTheme() {
+  return _createTheme(
+    brightness: Brightness.light,
+    background: lightScreenBackground,
+    searchBackground: lightSearchBarBackground,
+    textColor: const Color(0xFF191919),
+    selectedColor: const Color(0xFFB3261E),
+    unselectedColor: const Color(0xFF5F6368),
+    indicatorColor: const Color(0xFFFFDAD6),
+  );
+}
+
+ThemeData _createTheme({
+  required Brightness brightness,
+  required Color background,
+  required Color searchBackground,
+  required Color textColor,
+  required Color selectedColor,
+  required Color unselectedColor,
+  required Color indicatorColor,
+}) {
+  final textTheme = _buildTextTheme(textColor);
   return ThemeData(
-    textTheme: Typography.material2021().englishLike.copyWith(
-          headlineLarge: heading1,
-          headlineMedium: heading2,
-          headlineSmall: body2Regular,
-          titleLarge: largeTitle,
-          titleMedium: heading2,
-          titleSmall: body2Bold,
-          bodyLarge: body1Regular,
-          bodyMedium: body2Regular,
-          bodySmall: body3Regular,
-          labelLarge: body1Bold,
-          labelMedium: body2Bold,
-          labelSmall: caption,
+    useMaterial3: true,
+    brightness: brightness,
+    scaffoldBackgroundColor: background,
+    colorScheme:
+        ColorScheme.fromSeed(
+          seedColor: selectedColor,
+          brightness: brightness,
+        ).copyWith(
+          surface: background,
+          onSurface: textColor,
+          primary: selectedColor,
+          onPrimary: brightness == Brightness.dark
+              ? Colors.black
+              : Colors.white,
+          outlineVariant: unselectedColor,
         ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white, // App bar background color
-      foregroundColor: Colors.black, // Text/icon color on app bar
+    textTheme: textTheme,
+    appBarTheme: AppBarTheme(
+      backgroundColor: background,
+      foregroundColor: textColor,
+      elevation: 0,
+      titleTextStyle: textTheme.headlineMedium,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: searchBackground,
+      hintStyle: textTheme.bodyLarge?.copyWith(color: unselectedColor),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide.none,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: searchBarBackground,
-        labelTextStyle: WidgetStateTextStyle.resolveWith((Set<WidgetState> states) {
-          // If the item is selected, use primary color; otherwise, use your desired unselected color
-          if (states.contains(WidgetState.selected)) {
-            return const TextStyle(color: Colors.white);
-          }
-          return const TextStyle(color: posterBorder); // Unselected color
-        }),
-        iconTheme: WidgetStateProperty.all<IconThemeData>(
-            const IconThemeData(color: Colors.white)),
-        indicatorColor: posterBorder),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-      backgroundColor: searchBarBackground,
-      // Bottom nav background color
-      selectedItemColor: Colors.white,
-      // Selected item color
-      unselectedLabelStyle: TextStyle(color: Colors.black),
+      backgroundColor: searchBackground,
+      labelTextStyle: WidgetStateTextStyle.resolveWith((
+        Set<WidgetState> states,
+      ) {
+        if (states.contains(WidgetState.selected)) {
+          return TextStyle(color: selectedColor);
+        }
+        return TextStyle(color: unselectedColor);
+      }),
+      iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+        if (states.contains(WidgetState.selected)) {
+          return IconThemeData(color: selectedColor);
+        }
+        return IconThemeData(color: unselectedColor);
+      }),
+      indicatorColor: indicatorColor,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: searchBackground,
+      textStyle: textTheme.bodyMedium,
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: searchBackground,
+      selectedColor: indicatorColor,
+      labelStyle: textTheme.labelSmall,
+      secondaryLabelStyle: textTheme.labelSmall,
+      checkmarkColor: selectedColor,
+    ),
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
+      backgroundColor: searchBackground,
+      selectedItemColor: selectedColor,
+      unselectedLabelStyle: TextStyle(color: unselectedColor),
       showUnselectedLabels: true,
-      unselectedItemColor: posterBorder, // Unselected item color
+      unselectedItemColor: unselectedColor,
     ),
   );
 }
 
+Color themedScreenBackground(BuildContext context) =>
+    Theme.of(context).scaffoldBackgroundColor;
+
+Color themedSearchBarBackground(BuildContext context) =>
+    Theme.of(context).inputDecorationTheme.fillColor ?? searchBarBackground;
+
+Color themedIconColor(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurface;
+
+Color themedMutedColor(BuildContext context) =>
+    Theme.of(context).colorScheme.outlineVariant;

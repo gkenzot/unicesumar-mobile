@@ -7,8 +7,13 @@ typedef OnSearch = void Function(String searchString);
 
 class GenreSearchRow extends ConsumerStatefulWidget {
   final OnSearch onSearch;
+  final String initialSearch;
 
-  const GenreSearchRow(this.onSearch, {super.key});
+  const GenreSearchRow({
+    required this.onSearch,
+    this.initialSearch = '',
+    super.key,
+  });
 
   @override
   ConsumerState<GenreSearchRow> createState() => _GenreSearchRowState();
@@ -21,7 +26,16 @@ class _GenreSearchRowState extends ConsumerState<GenreSearchRow> {
   @override
   void initState() {
     super.initState();
-    movieTextController = TextEditingController(text: '');
+    movieTextController = TextEditingController(text: widget.initialSearch);
+  }
+
+  @override
+  void didUpdateWidget(covariant GenreSearchRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSearch != widget.initialSearch &&
+        movieTextController.text != widget.initialSearch) {
+      movieTextController.text = widget.initialSearch;
+    }
   }
 
   @override
@@ -32,49 +46,55 @@ class _GenreSearchRowState extends ConsumerState<GenreSearchRow> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(mainAxisSize: MainAxisSize.max, children: [
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16.0, right: 16.0),
-          child: TextField(
-            style: const TextStyle(color: Colors.white),
-            focusNode: textFocusNode,
-            keyboardType: TextInputType.text,
-            enableSuggestions: false,
-            autofocus: false,
-            onSubmitted: (value) {
-              widget.onSearch(value);
-            },
-            controller: movieTextController,
-            autocorrect: false,
-            decoration: InputDecoration(
-              filled: true,
-              focusColor: searchBarBackground,
-              focusedBorder: null,
-              enabledBorder: null,
-              fillColor: searchBarBackground,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide.none,
-              ),
-              hintText: 'movie name, genre',
-              hintStyle: body1Regular.copyWith(color: posterBorder),
-              suffixIcon: IconButton(
-                onPressed: () {
-                  movieTextController.clear();
-                },
-                icon: const Icon(Icons.close, color: Colors.white,), // Close icon
-              ),
-              prefixIcon: IconButton(
-                icon: const Icon(Icons.search, color: Colors.white,),
-                onPressed: () {
-                  widget.onSearch(movieTextController.text);
-                },
+    return Row(
+      mainAxisSize: MainAxisSize.max,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16.0, right: 16.0),
+            child: TextField(
+              style: TextStyle(color: themedIconColor(context)),
+              focusNode: textFocusNode,
+              keyboardType: TextInputType.text,
+              enableSuggestions: false,
+              autofocus: false,
+              onSubmitted: (value) {
+                widget.onSearch(value);
+              },
+              controller: movieTextController,
+              autocorrect: false,
+              decoration: InputDecoration(
+                filled: true,
+                focusColor: themedSearchBarBackground(context),
+                focusedBorder: null,
+                enabledBorder: null,
+                fillColor: themedSearchBarBackground(context),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: BorderSide.none,
+                ),
+                hintText: 'movie name, genre',
+                hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: themedMutedColor(context),
+                ),
+                suffixIcon: IconButton(
+                  onPressed: () {
+                    movieTextController.clear();
+                    widget.onSearch('');
+                  },
+                  icon: Icon(Icons.close, color: themedIconColor(context)),
+                ),
+                prefixIcon: IconButton(
+                  icon: Icon(Icons.search, color: themedIconColor(context)),
+                  onPressed: () {
+                    widget.onSearch(movieTextController.text);
+                  },
+                ),
               ),
             ),
           ),
         ),
-      )
-    ]);
+      ],
+    );
   }
 }

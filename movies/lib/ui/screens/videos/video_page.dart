@@ -25,12 +25,12 @@ class _VideoPageState extends ConsumerState<VideoPage> {
   void initState() {
     super.initState();
     final playVideoFrom = PlayVideoFrom.youtube(
-        youtubeUrlFromId(widget.movieVideo.key),
+      youtubeUrlFromId(widget.movieVideo.key),
     );
     podPlayerController = PodPlayerController(
-        playVideoFrom: playVideoFrom,
-        podPlayerConfig: const PodPlayerConfig(autoPlay: false))
-      ..initialise();
+      playVideoFrom: playVideoFrom,
+      podPlayerConfig: const PodPlayerConfig(autoPlay: false),
+    )..initialise();
   }
 
   @override
@@ -42,9 +42,9 @@ class _VideoPageState extends ConsumerState<VideoPage> {
   Widget getVideoPlayer(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: screenBackground,
+        backgroundColor: themedScreenBackground(context),
         leading: BackButton(
-          color: Colors.white,
+          color: themedIconColor(context),
           onPressed: () {
             context.router.maybePop();
           },
@@ -55,16 +55,16 @@ class _VideoPageState extends ConsumerState<VideoPage> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: screenBackground,
+        color: themedScreenBackground(context),
         child: Column(
           mainAxisSize: MainAxisSize.max,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: PodVideoPlayer(
-                  controller: podPlayerController,
-                  matchVideoAspectRatioToFrame: true,
-                  ),
+                controller: podPlayerController,
+                matchVideoAspectRatioToFrame: true,
+              ),
             ),
           ],
         ),
@@ -74,7 +74,7 @@ class _VideoPageState extends ConsumerState<VideoPage> {
 
   @override
   Widget build(BuildContext context) {
-// To unlock (allow any orientation):
+    // To unlock (allow any orientation):
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,

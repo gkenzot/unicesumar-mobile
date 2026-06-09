@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movies/ui/theme/theme.dart';
 
 import 'package:movies/utils/utils.dart';
 import 'package:movies/ui/widgets/text_icon.dart';
@@ -34,24 +35,26 @@ class _ButtonRowState extends State<ButtonRow> with TickerProviderStateMixin {
       duration: const Duration(seconds: 1), // Adjust pulse duration
     )..repeat(reverse: true); // Make animation repeat
 
-    _sizeAnimation = Tween<double>(
-      begin: 1.0, // Original size
-      end: 1.5, // Scaled-up size
-    ).animate(
-      CurvedAnimation(parent: _sizeController, curve: Curves.easeInOut),
-    );
+    _sizeAnimation =
+        Tween<double>(
+          begin: 1.0, // Original size
+          end: 1.5, // Scaled-up size
+        ).animate(
+          CurvedAnimation(parent: _sizeController, curve: Curves.easeInOut),
+        );
 
     _colorController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 1), // Adjust color change duration
     )..repeat(reverse: true);
 
-    _colorAnimation = ColorTween(
-      begin: Colors.white, // Starting color
-      end: Colors.red, // Ending color
-    ).animate(
-      CurvedAnimation(parent: _colorController, curve: Curves.easeInOut),
-    );
+    _colorAnimation =
+        ColorTween(
+          begin: Colors.white, // Starting color
+          end: Colors.red, // Ending color
+        ).animate(
+          CurvedAnimation(parent: _colorController, curve: Curves.easeInOut),
+        );
   }
 
   @override
@@ -80,49 +83,39 @@ class _ButtonRowState extends State<ButtonRow> with TickerProviderStateMixin {
               },
               icon: widget.favoriteSelected
                   ? AnimatedBuilder(
-                      animation:
-                          Listenable.merge([_sizeController, _colorController]),
+                      animation: Listenable.merge([
+                        _sizeController,
+                        _colorController,
+                      ]),
                       builder: (context, child) {
                         return Icon(
                           Icons.favorite_outlined,
                           size: 21 * _sizeAnimation.value,
                           color: _colorAnimation.value,
                         );
-                      })
-                  : const Icon(
-                      Icons.favorite_border,
-                      color: Colors.white,
-                    ),
+                      },
+                    )
+                  : const Icon(Icons.favorite_border),
+              color: themedIconColor(context),
             ),
           ),
           addHorizontalSpace(32),
           TextIcon(
-            text: Text(
-              'Rate',
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-            // TODO For you to implement
+            text: Text('Rate', style: Theme.of(context).textTheme.labelSmall),
             icon: IconButton(
               onPressed: () {},
-              icon: const Icon(
+              icon: Icon(
                 Icons.thumb_up_alt_outlined,
-                color: Colors.white,
+                color: themedIconColor(context),
               ),
             ),
           ),
           addHorizontalSpace(32),
           TextIcon(
-            text: Text(
-              'Share',
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-            // TODO For you to implement
+            text: Text('Share', style: Theme.of(context).textTheme.labelSmall),
             icon: IconButton(
               onPressed: () {},
-              icon: const Icon(
-                Icons.ios_share,
-                color: Colors.white,
-              ),
+              icon: Icon(Icons.ios_share, color: themedIconColor(context)),
             ),
           ),
         ],

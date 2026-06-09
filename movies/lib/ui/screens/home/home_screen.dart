@@ -39,6 +39,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget buildScreen() {
+    final selectedThemeMode = ref.watch(themeModeProvider);
     return SafeArea(
       child: FutureBuilder(
         future: loadData(),
@@ -49,42 +50,70 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           }
           return SingleChildScrollView(
             child: Container(
-              color: screenBackground,
+              color: themedScreenBackground(context),
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 16.0, 0, 24),
-                    child: Align(
-                        alignment: Alignment.center,
-                        child: Text('Now Playing', style: largeTitle)),
+                    padding: const EdgeInsets.fromLTRB(16, 8.0, 8, 24),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.center,
+                            child: Text(
+                              'Now Playing',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                        ),
+                        PopupMenuButton<ThemeMode>(
+                          tooltip: 'Selecionar tema',
+                          icon: Icon(
+                            selectedThemeMode == ThemeMode.dark
+                                ? Icons.dark_mode
+                                : Icons.light_mode,
+                            color: themedIconColor(context),
+                          ),
+                          onSelected: (mode) {
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setThemeMode(mode);
+                          },
+                          itemBuilder: (context) => [
+                            CheckedPopupMenuItem<ThemeMode>(
+                              value: ThemeMode.light,
+                              checked: selectedThemeMode == ThemeMode.light,
+                              child: const Text('Claro'),
+                            ),
+                            CheckedPopupMenuItem<ThemeMode>(
+                              value: ThemeMode.dark,
+                              checked: selectedThemeMode == ThemeMode.dark,
+                              child: const Text('Escuro'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   HomeScreenImage(
-                      movieViewModel: movieViewModel,
-                      onMovieTap: (movieId) {
-                        context.router.push(MovieDetailRoute(movieId: movieId));
-                      }),
-                  TitleRow(
-                    text: 'Trending',
-                    onMoreClicked: () {},
+                    movieViewModel: movieViewModel,
+                    onMovieTap: (movieId) {
+                      context.router.push(MovieDetailRoute(movieId: movieId));
+                    },
                   ),
+                  TitleRow(text: 'Trending', onMoreClicked: () {}),
                   HorizontalMovies(
                     movies: movieViewModel.trendingMovies,
                     onMovieTap: onMovieTap,
                     movieType: MovieType.trending,
                   ),
-                  TitleRow(
-                    text: 'Popular',
-                    onMoreClicked: () {},
-                  ),
+                  TitleRow(text: 'Popular', onMoreClicked: () {}),
                   HorizontalMovies(
                     movies: movieViewModel.popularMovies,
                     onMovieTap: onMovieTap,
                     movieType: MovieType.popular,
                   ),
-                  TitleRow(
-                    text: 'Top Rated',
-                    onMoreClicked: () {},
-                  ),
+                  TitleRow(text: 'Top Rated', onMoreClicked: () {}),
                   HorizontalMovies(
                     movies: movieViewModel.topRatedMovies,
                     onMovieTap: onMovieTap,
@@ -108,7 +137,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       movieViewModel.getTrendingMovies(1),
       movieViewModel.getTopRated(1),
       movieViewModel.getPopular(1),
-      movieViewModel.getNowPlaying(1)
+      movieViewModel.getNowPlaying(1),
     ]);
     return movieFuture;
   }

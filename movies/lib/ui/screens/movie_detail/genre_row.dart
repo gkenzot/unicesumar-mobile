@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movies/data/models/genre.dart';
 
-import 'package:movies/ui/theme/theme.dart';
-
 class GenreRow extends StatefulWidget {
   final List<Genre> genres;
 
@@ -28,10 +26,12 @@ class _GenreRowState extends State<GenreRow>
     _offsetAnimation = Tween<Offset>(
       begin: const Offset(1.0, 0.0), // Start offscreen to the right
       end: Offset.zero, // End at the normal position
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.elasticOut, // Use elastic curve for bounce effect
-    ));
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.elasticOut, // Use elastic curve for bounce effect
+      ),
+    );
   }
 
   @override
@@ -51,22 +51,27 @@ class _GenreRowState extends State<GenreRow>
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: widget.genres
-                .map((genre) => Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: buttonGrey,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        genre.name,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyLarge
-                            ?.copyWith(color: Colors.white),
-                      ),
-                    ))
+                .map(
+                  (genre) => Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      genre.name,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                          ),
+                    ),
+                  ),
+                )
                 .toList(),
           ),
         ),

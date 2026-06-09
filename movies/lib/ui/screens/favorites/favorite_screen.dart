@@ -2,8 +2,8 @@ import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:movies/data/database/models/favorite.dart';
 
-import 'package:movies/data/models/favorite.dart';
 import 'package:movies/providers.dart';
 import 'package:movies/router/app_routes.dart';
 import 'package:movies/utils/utils.dart';
@@ -23,9 +23,8 @@ class FavoriteScreen extends ConsumerStatefulWidget {
 
 class _FavoriteScreenState extends ConsumerState<FavoriteScreen> {
   late MovieViewModel movieViewModel;
-  List<Favorite> currentFavorites = [];
+  List<DBFavorite> currentFavorites = [];
   Sorting selectedSort = Sorting.aToz;
-  final valueNotifier = ValueNotifier<List<Favorite>>([]);
 
   @override
   Widget build(BuildContext context) {
@@ -42,15 +41,17 @@ class _FavoriteScreenState extends ConsumerState<FavoriteScreen> {
 
   Widget buildScreen() {
     return SafeArea(
-      child: StreamBuilder<List<Favorite>>(
+      child: StreamBuilder<List<DBFavorite>>(
         stream: getFavoriteStream(),
         builder: (context, snapshot) {
-          if ((snapshot.connectionState != ConnectionState.active) && (snapshot.connectionState != ConnectionState.done)) {
+          if ((snapshot.connectionState != ConnectionState.active) &&
+              (snapshot.connectionState != ConnectionState.done)) {
             return const NotReady();
           }
+          currentFavorites = sortFavorites(snapshot.data ?? []);
           return Scaffold(
             body: Container(
-              color: screenBackground,
+              color: themedScreenBackground(context),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -60,36 +61,41 @@ class _FavoriteScreenState extends ConsumerState<FavoriteScreen> {
                     child: CustomScrollView(
                       slivers: [
                         SliverList(
-                          delegate: SliverChildListDelegate(
-                            [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                    16, 16.0, 0.0, 24.0),
-                                child: Text('My Favorites', style: Theme.of(context).textTheme.titleLarge),
+                          delegate: SliverChildListDelegate([
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                16.0,
+                                0.0,
+                                24.0,
                               ),
-                            ],
-                          ),
+                              child: Text(
+                                'My Favorites',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                          ]),
                         ),
                         SortPicker(
-                            useSliver: true,
-                            onSortSelected: (sorting) {
-                              selectedSort = sorting;
-                              sortMovies();
-                            }),
+                          useSliver: true,
+                          selectedSort: selectedSort,
+                          onSortSelected: (sorting) {
+                            selectedSort = sorting;
+                            setState(() {});
+                          },
+                        ),
                         VerticalFavoriteList(
-                          favorites: snapshot.requireData,
+                          favorites: currentFavorites,
                           movieViewModel: movieViewModel,
                           onMovieTap: (movieId) {
-                            context.router
-                                .push(MovieDetailRoute(movieId: movieId));
+                            context.router.push(
+                              MovieDetailRoute(movieId: movieId),
+                            );
                           },
-                          onFavoritesTap: (Favorite favorite) {
-                            setState(() {
-                              favorite.favorite = !favorite.favorite;
-                              movieViewModel.updateFavorite(favorite);
-                            });
+                          onFavoritesTap: (DBFavorite favorite) {
+                            removeFavorite(favorite);
                           },
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -102,15 +108,12 @@ class _FavoriteScreenState extends ConsumerState<FavoriteScreen> {
     );
   }
 
-  Stream<List<Favorite>> getFavoriteStream() {
+  Stream<List<DBFavorite>> getFavoriteStream() {
     return movieViewModel.streamFavorites();
   }
 
-  void sortMovies() {
-    if (currentFavorites.isEmpty) {
-      return;
-    }
-    currentFavorites = currentFavorites.sorted((a, b) {
+  List<DBFavorite> sortFavorites(List<DBFavorite> favorites) {
+    final sortedFavorites = favorites.sorted((a, b) {
       switch (selectedSort) {
         case Sorting.aToz:
           return a.title.compareTo(b.title);
@@ -122,12 +125,11 @@ class _FavoriteScreenState extends ConsumerState<FavoriteScreen> {
           return a.releaseDate.compareTo(b.releaseDate);
       }
     });
-    valueNotifier.value = currentFavorites;
+    return sortedFavorites;
   }
 
-  Future removeFavorite(Favorite favorite) async {
-    setState(() {
-      currentFavorites.remove(favorite);
-    });
+  Future removeFavorite(DBFavorite favorite) async {
+    await movieViewModel.removeFavorite(favorite.id);
+    setState(() {});
   }
 }
